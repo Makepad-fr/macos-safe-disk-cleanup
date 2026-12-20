@@ -9,8 +9,7 @@ import yaml
 
 CHECKOUT = 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
 SETUP = 'actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1'
-ROUTE = {'group': 'macos-skill-isolated',
-         'labels': ['self-hosted', 'Linux', 'X64', 'macos-skill-vm']}
+ROUTE = 'ubuntu-latest'
 
 
 def require(condition, message):
@@ -26,7 +25,7 @@ def check(text):
     require(not re.search(r'\bsecrets\s*[.\[]', text), 'No secrets in public CI')
     require(set(workflow['jobs']) == {'package'}, 'Review new jobs explicitly')
     job = workflow['jobs']['package']
-    require(job['runs-on'] == ROUTE, 'Dedicated isolated runner group required')
+    require(job['runs-on'] == ROUTE, 'Public CI requires GitHub-hosted Ubuntu')
     require(0 < int(job['timeout-minutes']) <= 5, 'Bound job lifetime')
     require(not set(job) & {'if', 'container', 'services', 'permissions', 'environment', 'uses'}, 'Unexpected job capability or conditional skip')
     require(workflow['concurrency']['cancel-in-progress'] == 'true', 'Cancel superseded runs')
@@ -50,4 +49,4 @@ if __name__ == '__main__':
     workflows = sorted(directory.glob('*.yml')) + sorted(directory.glob('*.yaml'))
     require([path.name for path in workflows] == ['validate.yml'], 'Review added workflows explicitly')
     check(workflows[0].read_text())
-    print('CI workflow policy passed; VM isolation requires separate operator evidence.')
+    print('Public CI policy passed on the GitHub-hosted Ubuntu route.')

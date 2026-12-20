@@ -14,9 +14,13 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(WORKFLOW.replace('pull_request:', 'pull_request_target:'))
 
-    def test_shared_runner_group_is_rejected(self):
-        with self.assertRaises(ValueError):
-            check(WORKFLOW.replace('group: macos-skill-isolated', 'group: Default'))
+    def test_non_hosted_routes_are_rejected(self):
+        for route in ('[self-hosted, Linux]', 'makepad-sandbox',
+                      '{group: Default, labels: [self-hosted]}', '${{ inputs.runner }}'):
+            candidate = WORKFLOW.replace('runs-on: ubuntu-latest', 'runs-on: ' + route)
+            self.assertNotEqual(candidate, WORKFLOW)
+            with self.subTest(route=route), self.assertRaises(ValueError):
+                check(candidate)
 
     def test_write_token_is_rejected(self):
         with self.assertRaises(ValueError):
