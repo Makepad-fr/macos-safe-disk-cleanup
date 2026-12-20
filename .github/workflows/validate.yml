@@ -15,9 +15,7 @@ permissions:
 
 jobs:
   package:
-    runs-on:
-      group: macos-skill-isolated
-      labels: [self-hosted, Linux, X64, macos-skill-vm]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check out the package
